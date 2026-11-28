@@ -116,7 +116,7 @@ install(EXPORT loggerTargets
 # =========================================================
 # Lint config
 # =========================================================
-if(ENABLE_LINT)
+if(LOGGER_IS_TOP_LEVEL AND ENABLE_LINT)
     find_program(CLANG_TIDY_EXE NAMES clang-tidy)   
     if(CLANG_TIDY_EXE)
 
@@ -125,8 +125,8 @@ if(ENABLE_LINT)
         )
 
         file(GLOB_RECURSE ALL_SOURCE_FILES
-            ${CMAKE_SOURCE_DIR}/src/*.cpp
-            ${CMAKE_SOURCE_DIR}/include/*.hpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/include/*.hpp
         )
 
         list(FILTER ALL_SOURCE_FILES EXCLUDE REGEX ".*/third-party/.*")
@@ -141,7 +141,7 @@ if(ENABLE_LINT)
                 COMMAND ${CLANG_TIDY_EXE}
                     -p ${CMAKE_BINARY_DIR}
                     --quiet
-                    "--header-filter=^${CMAKE_SOURCE_DIR}/(include|src)/"
+                    "--header-filter=^${CMAKE_CURRENT_SOURCE_DIR}/(include|src)/"
                     ${FILE}
                 VERBATIM
             )
