@@ -4,17 +4,6 @@ from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, CMakeDeps, cmake_layout
 
 
-def _load_dependencies():
-    deps_path = os.path.join(os.path.dirname(__file__), "dependencies.json")
-    if os.path.exists(deps_path):
-        with open(deps_path, "r", encoding="utf-8") as f:
-            return json.load(f).get("dependencies", {})
-    return {}
-
-
-_DEPS = _load_dependencies()
-
-
 class LoggerConan(ConanFile):
     name = "logger"
     version = "1.0.0"
@@ -36,6 +25,7 @@ class LoggerConan(ConanFile):
         "with_tests": True,
     }
 
+    exports = "dependencies.json"
     exports_sources = (
         "CMakeLists.txt",
         "dependencies.json",
@@ -47,18 +37,29 @@ class LoggerConan(ConanFile):
         "bench/*",
     )
 
+    def _get_deps(self):
+        deps_path = os.path.join(self.recipe_folder, "dependencies.json")
+        if os.path.exists(deps_path):
+            with open(deps_path, "r", encoding="utf-8") as f:
+                return json.load(f).get("dependencies", [])
+        return []
+
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
 
     def requirements(self):
-        fmt_ver = _DEPS.get("fmt", {}).get("version", "10.2.1")
-        self.requires(f"fmt/{fmt_ver}")
+        for dep in self._get_deps():
+            conan_pkg = dep.get("conan_package")
+            if conan_pkg and not dep.get("test_only"):
+                self.requires(conan_pkg)
 
     def build_requirements(self):
         if self.options.with_tests:
-            gtest_ver = _DEPS.get("googletest", {}).get("version", "1.14.0")
-            self.test_requires(f"gtest/{gtest_ver}")
+            for dep in self._get_deps():
+                conan_pkg = dep.get("conan_package")
+                if conan_pkg and dep.get("test_only"):
+                    self.test_requires(conan_pkg)
 
     def layout(self):
         cmake_layout(self)

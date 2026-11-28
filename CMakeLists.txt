@@ -90,12 +90,6 @@ install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
-if(TARGET better_enums AND EXISTS "${better_enums_SOURCE_DIR}/enum.h")
-    install(FILES ${better_enums_SOURCE_DIR}/enum.h
-        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-    )
-endif()
-
 install(EXPORT loggerTargets
     FILE loggerTargets.cmake
     NAMESPACE logger::

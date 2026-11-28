@@ -1,20 +1,25 @@
 {
-  "dependencies": {
-    "better_enums": {
-      "type": "interface",
-      "version": "0.11.3",
+  "dependencies": [
+    {
+      "name": "fmt",
+      "method": "find_package",
+      "required": true,
+      "conan_package": "fmt/10.2.1"
+    },
+    {
+      "name": "better_enums",
+      "method": "fetch_content",
       "url": "https://github.com/aantron/better-enums/archive/refs/tags/0.11.3.tar.gz",
-      "header": "enum.h"
+      "header_only": true,
+      "install_header": "enum.h"
     },
-    "fmt": {
-      "type": "package",
-      "version": "10.2.1",
-      "url": "https://github.com/fmtlib/fmt/archive/refs/tags/10.2.1.tar.gz"
-    },
-    "googletest": {
-      "type": "package",
-      "version": "1.14.0",
-      "url": "https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz"
+    {
+      "name": "GTest",
+      "method": "find_package",
+      "condition": "BUILD_TESTING",
+      "required": true,
+      "conan_package": "gtest/1.14.0",
+      "test_only": true
     }
-  }
+  ]
 }
