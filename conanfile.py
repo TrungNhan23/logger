@@ -7,7 +7,7 @@ from conan.tools.files import get
 
 class LoggerConan(ConanFile):
     name = "logger"
-    version = "1.0.1"
+    version = "1.0.4"
     license = "MIT"
     author = "Nhen"
     url = "https://github.com/TrungNhan23/logger"
@@ -94,6 +94,8 @@ class LoggerConan(ConanFile):
         cmake.install()
 
     def package_info(self):
+        self.cpp_info.set_property("cmake_file_name", "logger")
+        self.cpp_info.set_property("cmake_target_name", "logger_lib")
         self.cpp_info.libs = ["logger_lib"]
         self.cpp_info.requires = ["fmt::fmt"]
         if self.settings.os in ["Linux", "FreeBSD"]:
