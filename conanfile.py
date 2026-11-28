@@ -39,6 +39,7 @@ class LoggerConan(ConanFile):
     exports_sources = (
         "CMakeLists.txt",
         "dependencies.json",
+        "cmake/*",
         "include/*",
         "src/*",
         "example/*",

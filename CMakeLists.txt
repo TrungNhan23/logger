@@ -4,13 +4,18 @@ project(LoggerProject C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) 
-find_package(fmt REQUIRED)
 
 # =========================================================
-# Enable coverage BEFORE creating targets
+# Options
 # =========================================================
 option(ENABLE_COVERAGE "Enable coverage reporting" ON)
 option(ENABLE_LINT "Enable linting with clang-tidy" ON)
+option(BUILD_TESTING "Build unit tests" ON)
+
+# =========================================================
+# Handle Dependencies (delegated to dependencies.json)
+# =========================================================
+include(cmake/Dependencies.cmake)
 
 # =========================================================
 # Build logger library
@@ -19,36 +24,6 @@ file(GLOB LOGGER_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/src/*.c
     ${CMAKE_SOURCE_DIR}/src/*.cpp
 )
-
-# =========================================================
-# Load external dependencies from dependencies.json
-# =========================================================
-file(READ "${CMAKE_SOURCE_DIR}/dependencies.json" DEPS_JSON_CONTENT)
-
-if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.19")
-    string(JSON BETTER_ENUMS_URL GET "${DEPS_JSON_CONTENT}" "dependencies" "better_enums" "url")
-else()
-    string(REGEX MATCH "\"better_enums\"[ \t\r\n]*:[ \t\r\n]*{[^}]*\"url\"[ \t\r\n]*:[ \t\r\n]*\"([^\"]+)\"" _match "${DEPS_JSON_CONTENT}")
-    set(BETTER_ENUMS_URL "${CMAKE_MATCH_1}")
-endif()
-
-# =========================================================
-# Header-only dependency: better-enums (fetched from GitHub)
-# =========================================================
-include(FetchContent)
-FetchContent_Declare(
-    better_enums
-    URL "${BETTER_ENUMS_URL}"
-)
-FetchContent_GetProperties(better_enums)
-if(NOT better_enums_POPULATED)
-    FetchContent_Populate(better_enums)
-    add_library(better_enums INTERFACE)
-    target_include_directories(better_enums SYSTEM INTERFACE
-        $<BUILD_INTERFACE:${better_enums_SOURCE_DIR}>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
-    )
-endif()
 
 # =========================================================
 # Logger library target
@@ -81,11 +56,9 @@ if(ENABLE_COVERAGE)
 endif()
 
 # =========================================================
-# GoogleTest dependency
+# Unit Tests
 # =========================================================
-option(BUILD_TESTING "Build unit tests" ON)
 if(BUILD_TESTING)
-    find_package(GTest REQUIRED)
     enable_testing()
     add_subdirectory(test)
 endif()
