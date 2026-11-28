@@ -2,8 +2,10 @@
   "dependencies": [
     {
       "name": "fmt",
-      "method": "find_package",
-      "required": true,
+      "method": "find_package_or_fetch",
+      "package_name": "fmt",
+      "target": "fmt::fmt",
+      "url": "https://github.com/fmtlib/fmt/archive/refs/tags/10.2.1.tar.gz",
       "conan_package": "fmt/10.2.1"
     },
     {
@@ -14,12 +16,19 @@
       "install_header": "enum.h"
     },
     {
-      "name": "GTest",
-      "method": "find_package",
+      "name": "googletest",
+      "method": "find_package_or_fetch",
+      "package_name": "GTest",
+      "target": "GTest::gmock",
+      "url": "https://github.com/google/googletest/archive/refs/tags/v1.14.0.tar.gz",
       "condition": "BUILD_TESTING",
-      "required": true,
       "conan_package": "gtest/1.14.0",
-      "test_only": true
+      "test_only": true,
+      "aliases": {
+        "GTest::gmock": "gmock",
+        "GTest::gtest": "gtest",
+        "GTest::gtest_main": "gtest_main"
+      }
     }
   ]
 }
