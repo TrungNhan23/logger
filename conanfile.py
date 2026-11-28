@@ -2,6 +2,7 @@ import json
 import os
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, CMakeDeps, cmake_layout
+from conan.tools.files import get
 
 
 class LoggerConan(ConanFile):
@@ -63,6 +64,15 @@ class LoggerConan(ConanFile):
 
     def layout(self):
         cmake_layout(self)
+
+    def source(self):
+        # Auto-fetch source code archive from GitHub if not building from local exported sources
+        if not os.path.exists(os.path.join(self.source_folder, "CMakeLists.txt")):
+            url = f"https://github.com/TrungNhan23/logger/archive/refs/tags/v{self.version}.tar.gz"
+            try:
+                get(self, url, strip_root=True)
+            except Exception:
+                get(self, f"https://github.com/TrungNhan23/logger/archive/refs/tags/V{self.version}.tar.gz", strip_root=True)
 
     def generate(self):
         tc = CMakeToolchain(self)
