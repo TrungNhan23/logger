@@ -15,6 +15,11 @@ echo_green ()
     echo -e "\033[38;2;0;255;0m$1\033[0m"
 }
 
+echo_yellow ()
+{
+    echo -e "\033[33m$1\033[0m"
+}
+
 ensure_in_docker()
 {
     if [ -f /.dockerenv ] || grep -qE '(docker|containerd|kubepods)' /proc/1/cgroup 2>/dev/null; then
@@ -29,6 +34,10 @@ configure() {
     CMAKE_TOOLCHAIN_ARG=""
     if command -v conan &> /dev/null; then
         echo_green "== Fetching dependencies via Conan =="
+        if ! conan profile show default &> /dev/null; then
+            echo_yellow "Conan default profile not found. Detecting profile automatically..."
+            conan profile detect --force
+        fi
         conan install . --build=missing -s build_type=Debug -of "${BUILD_DIR}"
         if [ -f "${BUILD_DIR}/generators/conan_toolchain.cmake" ]; then
             CMAKE_TOOLCHAIN_ARG="-DCMAKE_TOOLCHAIN_FILE=${BUILD_DIR}/generators/conan_toolchain.cmake"
