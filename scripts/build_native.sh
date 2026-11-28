@@ -26,8 +26,18 @@ ensure_in_docker()
 }
 
 configure() {
+    CMAKE_TOOLCHAIN_ARG=""
+    if command -v conan &> /dev/null; then
+        echo_green "== Fetching dependencies via Conan =="
+        conan install . --build=missing -s build_type=Debug -of "${BUILD_DIR}"
+        if [ -f "${BUILD_DIR}/generators/conan_toolchain.cmake" ]; then
+            CMAKE_TOOLCHAIN_ARG="-DCMAKE_TOOLCHAIN_FILE=${BUILD_DIR}/generators/conan_toolchain.cmake"
+        fi
+    fi
+
     echo_green "== Configure CMake =="
     cmake -S . -B "${BUILD_DIR}" \
+          ${CMAKE_TOOLCHAIN_ARG} \
           -DENABLE_LINT=ON \
           -DENABLE_COVERAGE=ON \
           -DCMAKE_BUILD_TYPE=Debug \
@@ -66,7 +76,7 @@ stress()
 {
     echo_green "== Run Performance & Stress Tests =="
     if [ ! -x "build/bench/benchmark_logger" ]; then
-        make --build "${BUILD_DIR}" --target benchmark_logger -- -j"${THREADS}" 2>&1
+        cmake --build "${BUILD_DIR}" --target benchmark_logger -- -j"${THREADS}" 2>&1
     fi
     ./build/bench/benchmark_logger
 }
