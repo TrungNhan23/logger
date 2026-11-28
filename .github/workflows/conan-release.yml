@@ -1,0 +1,50 @@
+name: Conan Package Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  conan-package:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Conan
+        run: |
+          pip install --upgrade pip conan
+          conan --version
+
+      - name: Configure Conan Profile
+        run: |
+          conan profile detect --force
+          sed -i 's/compiler.cppstd=gnu14/compiler.cppstd=gnu17/' ~/.conan2/profiles/default
+
+      - name: Build and Package with Conan
+        run: |
+          conan create . --build=missing -o "&:with_tests=True"
+
+      - name: Archive Conan Cache into Portable TGZ
+        run: |
+          TAG_NAME="${{ github.ref_name }}"
+          [ -z "$TAG_NAME" ] && TAG_NAME="latest"
+          conan cache save "logger/*:*" --file "logger-${TAG_NAME}-linux-x86_64.tgz"
+
+      - name: Create Release and Upload Package Archive
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: logger-*-linux-x86_64.tgz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

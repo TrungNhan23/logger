@@ -35,3 +35,8 @@ RUN apt-get update && \
 
 # update certificates
 RUN update-ca-certificates
+
+# Install Conan package manager
+RUN pip3 install --no-cache-dir conan && \
+    conan profile detect --force && \
+    sed -i 's/compiler.cppstd=gnu14/compiler.cppstd=gnu17/' ~/.conan2/profiles/default

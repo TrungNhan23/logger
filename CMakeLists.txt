@@ -1,16 +1,23 @@
 cmake_minimum_required(VERSION 3.16)
 project(LoggerProject C CXX)
 
+include(GNUInstallDirs)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) 
-find_package(fmt REQUIRED)
 
 # =========================================================
-# Enable coverage BEFORE creating targets
+# Options
 # =========================================================
 option(ENABLE_COVERAGE "Enable coverage reporting" ON)
 option(ENABLE_LINT "Enable linting with clang-tidy" ON)
+option(BUILD_TESTING "Build unit tests" ON)
+
+# =========================================================
+# Handle Dependencies (delegated to dependencies.json)
+# =========================================================
+include(scripts/cmake/Dependencies.cmake)
 
 # =========================================================
 # Build logger library
@@ -18,15 +25,6 @@ option(ENABLE_LINT "Enable linting with clang-tidy" ON)
 file(GLOB LOGGER_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_SOURCE_DIR}/src/*.c
     ${CMAKE_SOURCE_DIR}/src/*.cpp
-)
-
-# =========================================================
-# Header-only dependency
-# =========================================================
-add_library(better_enums INTERFACE)
-
-target_include_directories(better_enums SYSTEM INTERFACE
-    ${CMAKE_SOURCE_DIR}/third-party/better-enums
 )
 
 # =========================================================
@@ -47,12 +45,8 @@ if(UNIX)
 endif()
 
 target_include_directories(logger_lib PUBLIC
-    ${CMAKE_SOURCE_DIR}/include
-    # ${CMAKE_SOURCE_DIR}/src
-)
-
-target_include_directories(better_enums SYSTEM INTERFACE
-    ${CMAKE_SOURCE_DIR}/third-party/better-enums
+    $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
 target_compile_definitions(logger_lib PUBLIC PLATFORM_LINUX)
@@ -64,9 +58,12 @@ if(ENABLE_COVERAGE)
 endif()
 
 # =========================================================
-# Build GoogleTest from source (NOT from system!)
+# Unit Tests
 # =========================================================
-add_subdirectory(third-party/googletest)
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(test)
+endif()
 
 # =========================================================
 # Example executable
@@ -74,19 +71,32 @@ add_subdirectory(third-party/googletest)
 add_subdirectory(example)
 
 # =========================================================
-# Enable testing with CTest
-# =========================================================
-enable_testing()
-
-# =========================================================
-# Add test folder AFTER coverage + gtest is ready
-# =========================================================
-add_subdirectory(test)
-
-# =========================================================
 # Benchmark executable
 # =========================================================
 add_subdirectory(bench)
+
+# =========================================================
+# Installation rules
+# =========================================================
+include(GNUInstallDirs)
+
+install(TARGETS logger_lib better_enums
+    EXPORT loggerTargets
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(EXPORT loggerTargets
+    FILE loggerTargets.cmake
+    NAMESPACE logger::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/logger
+)
 
 # =========================================================
 # Lint config

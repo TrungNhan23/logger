@@ -21,8 +21,6 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v3
-      with:
-        submodules: recursive
 
     - name: Install dependencies
       run: |
@@ -59,7 +57,7 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: coverage-report
-        path: coverage_report/index.html #TODO: currently github can't find this file, need to check if the path is correct
+        path: build/coverage_report/
   
     - name: Cleaning build artifacts
       if: always()

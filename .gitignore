@@ -34,3 +34,11 @@
 
 # Directories
 build/
+build_conan/
+
+# CMake & Conan
+CMakeUserPresets.json
+CMakePresets.json
+*.tgz
+
+Testing/

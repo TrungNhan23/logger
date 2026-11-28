@@ -15,13 +15,9 @@ echo_green ()
     echo -e "\033[38;2;0;255;0m$1\033[0m"
 }
 
-colorize_output ()
+echo_yellow ()
 {
-    sed -u \
-        -e 's/\x1b\[32m/\x1b[38;2;0;255;0m/g' \
-        -e 's/\x1b\[0;32m/\x1b[38;2;0;255;0m/g' \
-        -e 's/\x1b\[1;32m/\x1b[1;38;2;0;255;0m/g' \
-        -e '/\x1b\[38;2;0;255;0m/!s/.*Building C.* object.*/\x1b[38;2;0;255;0m&\x1b[0m/'
+    echo -e "\033[33m$1\033[0m"
 }
 
 ensure_in_docker()
@@ -35,8 +31,26 @@ ensure_in_docker()
 }
 
 configure() {
+    CMAKE_TOOLCHAIN_ARG=""
+    if command -v conan &> /dev/null; then
+        echo_green "== Fetching dependencies via Conan =="
+        SYS_GCC_VER=$(gcc -dumpversion 2>/dev/null | cut -d. -f1 || echo "")
+        if ! conan profile show &> /dev/null || { [ -n "${SYS_GCC_VER}" ] && ! conan profile show 2>/dev/null | grep -q "compiler.version=${SYS_GCC_VER}"; }; then
+            echo_yellow "Conan profile missing or compiler mismatch. Detecting profile..."
+            conan profile detect --force
+            sed -i 's/compiler.cppstd=gnu14/compiler.cppstd=gnu17/' ~/.conan2/profiles/default 2>/dev/null || true
+        fi
+        conan install . --build=missing -s build_type=Debug -of "${BUILD_DIR}"
+        if [ -f "${BUILD_DIR}/generators/conan_toolchain.cmake" ]; then
+            CMAKE_TOOLCHAIN_ARG="-DCMAKE_TOOLCHAIN_FILE=${BUILD_DIR}/generators/conan_toolchain.cmake"
+        fi
+    else
+        echo_red "Conan is not installed. Please install Conan to fetch dependencies."
+    fi
+
     echo_green "== Configure CMake =="
     cmake -S . -B "${BUILD_DIR}" \
+          ${CMAKE_TOOLCHAIN_ARG} \
           -DENABLE_LINT=ON \
           -DENABLE_COVERAGE=ON \
           -DCMAKE_BUILD_TYPE=Debug \
@@ -50,7 +64,7 @@ lint() {
 
 build() {
     echo_green "== Build Project =="
-    CLICOLOR_FORCE=1 cmake --build "${BUILD_DIR}" -- -j"${THREADS}" 2>&1 | colorize_output
+    cmake --build "${BUILD_DIR}" -- -j"${THREADS}" 2>&1
 }
 
 run_examples()
@@ -75,7 +89,7 @@ stress()
 {
     echo_green "== Run Performance & Stress Tests =="
     if [ ! -x "build/bench/benchmark_logger" ]; then
-        CLICOLOR_FORCE=1 cmake --build "${BUILD_DIR}" --target benchmark_logger -- -j"${THREADS}" 2>&1 | colorize_output
+        cmake --build "${BUILD_DIR}" --target benchmark_logger -- -j"${THREADS}" 2>&1
     fi
     ./build/bench/benchmark_logger
 }
