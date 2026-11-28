@@ -34,9 +34,11 @@ configure() {
     CMAKE_TOOLCHAIN_ARG=""
     if command -v conan &> /dev/null; then
         echo_green "== Fetching dependencies via Conan =="
-        if ! conan profile show default &> /dev/null; then
-            echo_yellow "Conan default profile not found. Detecting profile automatically..."
+        SYS_GCC_VER=$(gcc -dumpversion 2>/dev/null | cut -d. -f1 || echo "")
+        if ! conan profile show &> /dev/null || { [ -n "${SYS_GCC_VER}" ] && ! conan profile show 2>/dev/null | grep -q "compiler.version=${SYS_GCC_VER}"; }; then
+            echo_yellow "Conan profile missing or compiler mismatch. Detecting profile..."
             conan profile detect --force
+            sed -i 's/compiler.cppstd=gnu14/compiler.cppstd=gnu17/' ~/.conan2/profiles/default 2>/dev/null || true
         fi
         conan install . --build=missing -s build_type=Debug -of "${BUILD_DIR}"
         if [ -f "${BUILD_DIR}/generators/conan_toolchain.cmake" ]; then

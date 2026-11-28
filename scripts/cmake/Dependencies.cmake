@@ -17,7 +17,7 @@ if(CONAN_CMD AND NOT DEFINED CONAN_TOOLCHAIN_INCLUDED AND NOT EXISTS "${CMAKE_CU
     endif()
     message(STATUS "Conan detected: Automatically running 'conan install' to fetch dependencies...")
     execute_process(
-        COMMAND "${CONAN_CMD}" profile show default
+        COMMAND "${CONAN_CMD}" profile show
         RESULT_VARIABLE _PROFILE_RES
         OUTPUT_QUIET ERROR_QUIET
     )
