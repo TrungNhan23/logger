@@ -15,15 +15,6 @@ echo_green ()
     echo -e "\033[38;2;0;255;0m$1\033[0m"
 }
 
-colorize_output ()
-{
-    sed -u \
-        -e 's/\x1b\[32m/\x1b[38;2;0;255;0m/g' \
-        -e 's/\x1b\[0;32m/\x1b[38;2;0;255;0m/g' \
-        -e 's/\x1b\[1;32m/\x1b[1;38;2;0;255;0m/g' \
-        -e '/\x1b\[38;2;0;255;0m/!s/.*Building C.* object.*/\x1b[38;2;0;255;0m&\x1b[0m/'
-}
-
 ensure_in_docker()
 {
     if [ -f /.dockerenv ] || grep -qE '(docker|containerd|kubepods)' /proc/1/cgroup 2>/dev/null; then
@@ -50,7 +41,7 @@ lint() {
 
 build() {
     echo_green "== Build Project =="
-    CLICOLOR_FORCE=1 cmake --build "${BUILD_DIR}" -- -j"${THREADS}" 2>&1 | colorize_output
+    cmake --build "${BUILD_DIR}" -- -j"${THREADS}" 2>&1
 }
 
 run_examples()
@@ -75,7 +66,7 @@ stress()
 {
     echo_green "== Run Performance & Stress Tests =="
     if [ ! -x "build/bench/benchmark_logger" ]; then
-        CLICOLOR_FORCE=1 cmake --build "${BUILD_DIR}" --target benchmark_logger -- -j"${THREADS}" 2>&1 | colorize_output
+        make --build "${BUILD_DIR}" --target benchmark_logger -- -j"${THREADS}" 2>&1
     fi
     ./build/bench/benchmark_logger
 }

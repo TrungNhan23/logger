@@ -23,6 +23,10 @@ def main():
         "# Auto-generated from dependencies.json -- DO NOT EDIT DIRECTLY",
         "# ==============================================================================",
         "include(FetchContent)",
+        "include(GNUInstallDirs)",
+        "if(NOT CMAKE_INSTALL_INCLUDEDIR)",
+        "    set(CMAKE_INSTALL_INCLUDEDIR \"include\")",
+        "endif()",
         ""
     ]
 
