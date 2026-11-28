@@ -33,6 +33,8 @@ configure() {
         if [ -f "${BUILD_DIR}/generators/conan_toolchain.cmake" ]; then
             CMAKE_TOOLCHAIN_ARG="-DCMAKE_TOOLCHAIN_FILE=${BUILD_DIR}/generators/conan_toolchain.cmake"
         fi
+    else
+        echo_red "Conan is not installed. Please install Conan to fetch dependencies."
     fi
 
     echo_green "== Configure CMake =="
