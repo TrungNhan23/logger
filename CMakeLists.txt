@@ -17,7 +17,7 @@ option(BUILD_TESTING "Build unit tests" ON)
 # =========================================================
 # Handle Dependencies (delegated to dependencies.json)
 # =========================================================
-include(cmake/Dependencies.cmake)
+include(scripts/cmake/Dependencies.cmake)
 
 # =========================================================
 # Build logger library
