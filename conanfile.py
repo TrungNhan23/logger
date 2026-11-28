@@ -7,13 +7,11 @@ from conan.tools.files import get
 
 class LoggerConan(ConanFile):
     name = "logger"
-    version = "1.0.0"
+    version = "1.0.1"
     license = "MIT"
     author = "Nhen"
     url = "https://github.com/TrungNhan23/logger"
     description = "Modular & Configurable C++ Logging Library"
-    topics = ("logging", "logger", "cpp17")
-
     settings = "os", "compiler", "build_type", "arch"
     options = {
         "shared": [True, False],
