@@ -21,12 +21,24 @@ file(GLOB LOGGER_SOURCES CONFIGURE_DEPENDS
 )
 
 # =========================================================
+# Load external dependencies from dependencies.json
+# =========================================================
+file(READ "${CMAKE_SOURCE_DIR}/dependencies.json" DEPS_JSON_CONTENT)
+
+if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.19")
+    string(JSON BETTER_ENUMS_URL GET "${DEPS_JSON_CONTENT}" "dependencies" "better_enums" "url")
+else()
+    string(REGEX MATCH "\"better_enums\"[ \t\r\n]*:[ \t\r\n]*{[^}]*\"url\"[ \t\r\n]*:[ \t\r\n]*\"([^\"]+)\"" _match "${DEPS_JSON_CONTENT}")
+    set(BETTER_ENUMS_URL "${CMAKE_MATCH_1}")
+endif()
+
+# =========================================================
 # Header-only dependency: better-enums (fetched from GitHub)
 # =========================================================
 include(FetchContent)
 FetchContent_Declare(
     better_enums
-    URL https://github.com/aantron/better-enums/archive/refs/tags/0.11.3.tar.gz
+    URL "${BETTER_ENUMS_URL}"
 )
 FetchContent_GetProperties(better_enums)
 if(NOT better_enums_POPULATED)

@@ -1,5 +1,18 @@
+import json
+import os
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, CMakeDeps, cmake_layout
+
+
+def _load_dependencies():
+    deps_path = os.path.join(os.path.dirname(__file__), "dependencies.json")
+    if os.path.exists(deps_path):
+        with open(deps_path, "r", encoding="utf-8") as f:
+            return json.load(f).get("dependencies", {})
+    return {}
+
+
+_DEPS = _load_dependencies()
 
 
 class LoggerConan(ConanFile):
@@ -25,6 +38,7 @@ class LoggerConan(ConanFile):
 
     exports_sources = (
         "CMakeLists.txt",
+        "dependencies.json",
         "include/*",
         "src/*",
         "example/*",
@@ -37,11 +51,13 @@ class LoggerConan(ConanFile):
             del self.options.fPIC
 
     def requirements(self):
-        self.requires("fmt/10.2.1")
+        fmt_ver = _DEPS.get("fmt", {}).get("version", "10.2.1")
+        self.requires(f"fmt/{fmt_ver}")
 
     def build_requirements(self):
         if self.options.with_tests:
-            self.test_requires("gtest/1.14.0")
+            gtest_ver = _DEPS.get("googletest", {}).get("version", "1.14.0")
+            self.test_requires(f"gtest/{gtest_ver}")
 
     def layout(self):
         cmake_layout(self)
