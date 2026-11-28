@@ -21,13 +21,22 @@ file(GLOB LOGGER_SOURCES CONFIGURE_DEPENDS
 )
 
 # =========================================================
-# Header-only dependency
+# Header-only dependency: better-enums (fetched from GitHub)
 # =========================================================
-add_library(better_enums INTERFACE)
-
-target_include_directories(better_enums SYSTEM INTERFACE
-    ${CMAKE_SOURCE_DIR}/third-party/better-enums
+include(FetchContent)
+FetchContent_Declare(
+    better_enums
+    URL https://github.com/aantron/better-enums/archive/refs/tags/0.11.3.tar.gz
 )
+FetchContent_GetProperties(better_enums)
+if(NOT better_enums_POPULATED)
+    FetchContent_Populate(better_enums)
+    add_library(better_enums INTERFACE)
+    target_include_directories(better_enums SYSTEM INTERFACE
+        $<BUILD_INTERFACE:${better_enums_SOURCE_DIR}>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+    )
+endif()
 
 # =========================================================
 # Logger library target
@@ -47,12 +56,8 @@ if(UNIX)
 endif()
 
 target_include_directories(logger_lib PUBLIC
-    ${CMAKE_SOURCE_DIR}/include
-    # ${CMAKE_SOURCE_DIR}/src
-)
-
-target_include_directories(better_enums SYSTEM INTERFACE
-    ${CMAKE_SOURCE_DIR}/third-party/better-enums
+    $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
 target_compile_definitions(logger_lib PUBLIC PLATFORM_LINUX)
@@ -64,9 +69,14 @@ if(ENABLE_COVERAGE)
 endif()
 
 # =========================================================
-# Build GoogleTest from source (NOT from system!)
+# GoogleTest dependency
 # =========================================================
-add_subdirectory(third-party/googletest)
+option(BUILD_TESTING "Build unit tests" ON)
+if(BUILD_TESTING)
+    find_package(GTest REQUIRED)
+    enable_testing()
+    add_subdirectory(test)
+endif()
 
 # =========================================================
 # Example executable
@@ -74,19 +84,38 @@ add_subdirectory(third-party/googletest)
 add_subdirectory(example)
 
 # =========================================================
-# Enable testing with CTest
-# =========================================================
-enable_testing()
-
-# =========================================================
-# Add test folder AFTER coverage + gtest is ready
-# =========================================================
-add_subdirectory(test)
-
-# =========================================================
 # Benchmark executable
 # =========================================================
 add_subdirectory(bench)
+
+# =========================================================
+# Installation rules
+# =========================================================
+include(GNUInstallDirs)
+
+install(TARGETS logger_lib better_enums
+    EXPORT loggerTargets
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+if(TARGET better_enums AND EXISTS "${better_enums_SOURCE_DIR}/enum.h")
+    install(FILES ${better_enums_SOURCE_DIR}/enum.h
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+    )
+endif()
+
+install(EXPORT loggerTargets
+    FILE loggerTargets.cmake
+    NAMESPACE logger::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/logger
+)
 
 # =========================================================
 # Lint config

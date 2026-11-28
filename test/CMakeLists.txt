@@ -12,9 +12,9 @@ add_executable(test_logger ${TEST_SOURCES})
 target_link_libraries(test_logger
     PRIVATE
     logger_lib
-    gtest
-    gmock
-    gtest_main
+    GTest::gtest
+    GTest::gmock
+    GTest::gtest_main
 )
 
 include(GoogleTest)

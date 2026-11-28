@@ -163,3 +163,34 @@ cmake --build build -j$(nproc)
 ./build/test/test_logger
 ./build/example/main_logger
 ```
+
+---
+
+## Conan Package Management (GitHub Releases Storage)
+
+The project supports Conan 2.x packaging without requiring git submodules. Packages can be archived to `.tgz` files and hosted on GitHub Releases.
+
+### 1. Build & Package with Conan
+
+```bash
+# Build package locally and run tests
+./scripts/package_conan.sh create
+# or: conan create . --build=missing
+```
+
+### 2. Save Package for GitHub Releases
+
+```bash
+# Package into a portable archive for distribution
+./scripts/package_conan.sh save logger-1.0.0-linux-x86_64.tgz
+# Upload logger-1.0.0-linux-x86_64.tgz to GitHub Releases
+```
+
+### 3. Restore on Consumer / Downstream Machine
+
+```bash
+# Download from GitHub Release and restore into local Conan cache
+./scripts/package_conan.sh restore logger-1.0.0-linux-x86_64.tgz
+# or: conan cache restore logger-1.0.0-linux-x86_64.tgz
+```
+
