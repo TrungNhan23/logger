@@ -9,6 +9,7 @@ on:
 jobs:
   conan-package:
     runs-on: ubuntu-22.04
+    environment: conan-token
     permissions:
       contents: write
 

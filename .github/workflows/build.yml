@@ -17,6 +17,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    environment: conan-token
 
     steps:
     - name: Checkout repository
