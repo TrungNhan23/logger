@@ -21,6 +21,7 @@ get_docker_history_command
 if [ $# -eq 0 ]; then
   docker run -it \
     --user $(id -u):$(id -g) \
+    --add-host=artifactory-local.com:10.0.2.2 \
     -v /etc/passwd:/etc/passwd:ro \
     -v /etc/group:/etc/group:ro \
     -v /var/run/docker.sock:/var/run/docker.sock \
@@ -38,6 +39,7 @@ fi
 if [ "$1" = "CI=ON" ]; then
   docker run -d \
     --name ${CONTAINER_NAME} \
+    --network host \
     -v "${HOME_DIR}/.conan2:${HOME_DIR}/.conan2" \
     -v ${REPO_ROOT_DIR}:${REPO_ROOT_DIR} \
     -w ${REPO_ROOT_DIR} \

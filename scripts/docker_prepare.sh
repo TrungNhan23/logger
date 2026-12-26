@@ -43,4 +43,19 @@ fi
 echo "Building project Docker image(s)..."
 bash $SCRIPT_DIR/build_docker.sh
 
+#### set up conan remote for dependencies
+if [ "${CI:-}" != "ON" ] && [ "${CI:-}" != "true" ]; then
+  echo "Setting up Conan remote for dependencies..."
+  if ! conan remote list | grep -q "artifactory-local"; then
+    conan remote add artifactory-local http://artifactory-local.com:8082/artifactory/api/conan/conan-local
+  fi
+
+  #### Logging the completion of the preparation process
+  echo "Logging completion of Docker preparation..."
+  read -rsp "Artifactory identity token: " TOKEN
+  printf '\n'
+  conan remote login -p "$TOKEN" artifactory-local nhennn
+  unset TOKEN
+fi
+
 echo "Prepare completed!"

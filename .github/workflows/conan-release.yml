@@ -9,6 +9,7 @@ on:
 jobs:
   conan-package:
     runs-on: ubuntu-22.04
+    environment: conan-token
     permissions:
       contents: write
 
@@ -31,9 +32,31 @@ jobs:
           conan profile detect --force
           sed -i 's/compiler.cppstd=gnu14/compiler.cppstd=gnu17/' ~/.conan2/profiles/default
 
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          ping: ${{ secrets.TAILSCALE_PING_IP }}
+
       - name: Build and Package with Conan
         run: |
-          conan create . --build=missing -o "&:with_tests=True"
+          ./scripts/package_conan.sh create
+
+      - name: Upload Package to Conan Remote
+        env:
+          CONAN_REMOTE_NAME: ${{ secrets.CONAN_REMOTE_NAME }}
+          CONAN_REMOTE_URL: ${{ secrets.CONAN_REMOTE_URL }}
+          CONAN_LOGIN_USERNAME: ${{ secrets.CONAN_LOGIN_USERNAME }}
+          CONAN_TOKEN: ${{ secrets.CONAN_TOKEN }}
+        run: |
+          if [ -z "${CONAN_REMOTE_URL}" ] || [ -z "${CONAN_LOGIN_USERNAME}" ] || [ -z "${CONAN_TOKEN}" ]; then
+            echo "::notice::Conan remote secrets not fully configured; skipping remote upload."
+            exit 0
+          fi
+          REMOTE_NAME="${CONAN_REMOTE_NAME:-artifactory-local}"
+          conan remote add "${REMOTE_NAME}" "${CONAN_REMOTE_URL}" --force
+          conan remote login "${REMOTE_NAME}" "${CONAN_LOGIN_USERNAME}" -p "${CONAN_TOKEN}"
+          ./scripts/package_conan.sh upload "${REMOTE_NAME}"
 
       - name: Archive Conan Cache into Portable TGZ
         run: |

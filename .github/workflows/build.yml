@@ -17,6 +17,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    environment: conan-token
 
     steps:
     - name: Checkout repository
@@ -31,8 +32,39 @@ jobs:
     - name: Prepare docker environment
       run: ./scripts/docker_prepare.sh
     
+    - name: Connect to Tailscale
+      uses: tailscale/github-action@v4
+      with:
+        authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+        ping: ${{ secrets.TAILSCALE_PING_IP }}
+
     - name: Starting docker container
       run: ./scripts/run_dev.sh CI=ON
+
+    - name: Configure Conan remote
+      env:
+        CI: ON
+        CONAN_REMOTE_NAME: ${{ secrets.CONAN_REMOTE_NAME }}
+        CONAN_REMOTE_URL: ${{ secrets.CONAN_REMOTE_URL }}
+        CONAN_LOGIN_USERNAME: ${{ secrets.CONAN_LOGIN_USERNAME }}
+        CONAN_TOKEN: ${{ secrets.CONAN_TOKEN }}
+      run: |
+        if [ -z "${CONAN_REMOTE_URL}" ]; then
+          echo "::notice::CONAN_REMOTE_URL not configured; using default Conan remotes."
+          exit 0
+        fi
+        REMOTE_NAME="${CONAN_REMOTE_NAME:-artifactory-local}"
+        docker exec \
+          -e REMOTE_NAME="${REMOTE_NAME}" \
+          -e CONAN_REMOTE_URL \
+          -e CONAN_LOGIN_USERNAME \
+          -e CONAN_TOKEN \
+          development-env bash -c '
+            conan remote add "${REMOTE_NAME}" "${CONAN_REMOTE_URL}" --force
+            if [ -n "${CONAN_LOGIN_USERNAME}" ] && [ -n "${CONAN_TOKEN}" ]; then
+              conan remote login "${REMOTE_NAME}" "${CONAN_LOGIN_USERNAME}" -p "${CONAN_TOKEN}"
+            fi
+          '
 
     # --- Configure CMake with coverage enabled ---
     - name: Configure CMake
@@ -61,4 +93,7 @@ jobs:
   
     - name: Cleaning build artifacts
       if: always()
-      run: ./scripts/run_dev.sh rm -rf build
+      run: |
+        if docker ps -q -f name=^development-env$ | grep -q .; then
+          ./scripts/run_dev.sh rm -rf build
+        fi

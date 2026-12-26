@@ -7,13 +7,11 @@ from conan.tools.files import get
 
 class LoggerConan(ConanFile):
     name = "logger"
-    version = "1.0.0"
-    license = "MIT"
+    version = "1.0.4"
+    license = "Apache-2.0"
     author = "Nhen"
     url = "https://github.com/TrungNhan23/logger"
     description = "Modular & Configurable C++ Logging Library"
-    topics = ("logging", "logger", "cpp17")
-
     settings = "os", "compiler", "build_type", "arch"
     options = {
         "shared": [True, False],
@@ -53,7 +51,7 @@ class LoggerConan(ConanFile):
         for dep in self._get_deps():
             conan_pkg = dep.get("conan_package")
             if conan_pkg and not dep.get("test_only"):
-                self.requires(conan_pkg)
+                self.requires(conan_pkg, transitive_headers=True)
 
     def build_requirements(self):
         if self.options.with_tests:
@@ -96,6 +94,8 @@ class LoggerConan(ConanFile):
         cmake.install()
 
     def package_info(self):
+        self.cpp_info.set_property("cmake_file_name", "logger")
+        self.cpp_info.set_property("cmake_target_name", "logger_lib")
         self.cpp_info.libs = ["logger_lib"]
         self.cpp_info.requires = ["fmt::fmt"]
         if self.settings.os in ["Linux", "FreeBSD"]:
