@@ -36,7 +36,7 @@ jobs:
 
     - name: Configure Conan remote
       env:
-        CI: ${{ ON }}
+        CI: ON
         CONAN_REMOTE_NAME: ${{ secrets.CONAN_REMOTE_NAME }}
         CONAN_REMOTE_URL: ${{ secrets.CONAN_REMOTE_URL }}
         CONAN_LOGIN_USERNAME: ${{ secrets.CONAN_LOGIN_USERNAME }}
