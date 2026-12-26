@@ -8,7 +8,7 @@ from conan.tools.files import get
 class LoggerConan(ConanFile):
     name = "logger"
     version = "1.0.4"
-    license = "MIT"
+    license = "Apache-2.0"
     author = "Nhen"
     url = "https://github.com/TrungNhan23/logger"
     description = "Modular & Configurable C++ Logging Library"
@@ -51,7 +51,7 @@ class LoggerConan(ConanFile):
         for dep in self._get_deps():
             conan_pkg = dep.get("conan_package")
             if conan_pkg and not dep.get("test_only"):
-                self.requires(conan_pkg)
+                self.requires(conan_pkg, transitive_headers=True)
 
     def build_requirements(self):
         if self.options.with_tests:

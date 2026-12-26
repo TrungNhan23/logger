@@ -93,7 +93,6 @@ endif()
 # =========================================================
 # Installation rules
 # =========================================================
-include(GNUInstallDirs)
 
 install(TARGETS logger_lib better_enums
     EXPORT loggerTargets
@@ -130,8 +129,6 @@ if(LOGGER_IS_TOP_LEVEL AND ENABLE_LINT)
         )
 
         list(FILTER ALL_SOURCE_FILES EXCLUDE REGEX ".*/third-party/.*")
-
-        set(LINT_COMMANDS)
 
         foreach(FILE ${ALL_SOURCE_FILES})
             add_custom_command(

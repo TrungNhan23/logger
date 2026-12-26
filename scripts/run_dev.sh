@@ -21,6 +21,7 @@ get_docker_history_command
 if [ $# -eq 0 ]; then
   docker run -it \
     --user $(id -u):$(id -g) \
+    --add-host=artifactory-local.com:10.0.2.2 \
     -v /etc/passwd:/etc/passwd:ro \
     -v /etc/group:/etc/group:ro \
     -v /var/run/docker.sock:/var/run/docker.sock \
