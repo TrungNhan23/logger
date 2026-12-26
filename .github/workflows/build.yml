@@ -86,4 +86,7 @@ jobs:
   
     - name: Cleaning build artifacts
       if: always()
-      run: ./scripts/run_dev.sh rm -rf build
+      run: |
+        if docker ps -q -f name=^development-env$ | grep -q .; then
+          ./scripts/run_dev.sh rm -rf build
+        fi
