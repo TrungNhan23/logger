@@ -39,6 +39,7 @@ fi
 if [ "$1" = "CI=ON" ]; then
   docker run -d \
     --name ${CONTAINER_NAME} \
+    --network host \
     -v "${HOME_DIR}/.conan2:${HOME_DIR}/.conan2" \
     -v ${REPO_ROOT_DIR}:${REPO_ROOT_DIR} \
     -w ${REPO_ROOT_DIR} \

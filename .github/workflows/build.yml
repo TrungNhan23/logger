@@ -32,6 +32,12 @@ jobs:
     - name: Prepare docker environment
       run: ./scripts/docker_prepare.sh
     
+    - name: Connect to Tailscale
+      uses: tailscale/github-action@v4
+      with:
+        authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+        ping: ${{ secrets.TAILSCALE_PING_IP }}
+
     - name: Starting docker container
       run: ./scripts/run_dev.sh CI=ON
 
