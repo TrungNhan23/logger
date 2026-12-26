@@ -34,6 +34,31 @@ jobs:
     - name: Starting docker container
       run: ./scripts/run_dev.sh CI=ON
 
+    - name: Configure Conan remote
+      env:
+        CI: ${{ ON }}
+        CONAN_REMOTE_NAME: ${{ secrets.CONAN_REMOTE_NAME }}
+        CONAN_REMOTE_URL: ${{ secrets.CONAN_REMOTE_URL }}
+        CONAN_LOGIN_USERNAME: ${{ secrets.CONAN_LOGIN_USERNAME }}
+        CONAN_TOKEN: ${{ secrets.CONAN_TOKEN }}
+      run: |
+        if [ -z "${CONAN_REMOTE_URL}" ]; then
+          echo "::notice::CONAN_REMOTE_URL not configured; using default Conan remotes."
+          exit 0
+        fi
+        REMOTE_NAME="${CONAN_REMOTE_NAME:-artifactory-local}"
+        docker exec \
+          -e REMOTE_NAME="${REMOTE_NAME}" \
+          -e CONAN_REMOTE_URL \
+          -e CONAN_LOGIN_USERNAME \
+          -e CONAN_TOKEN \
+          development-env bash -c '
+            conan remote add "${REMOTE_NAME}" "${CONAN_REMOTE_URL}" --force
+            if [ -n "${CONAN_LOGIN_USERNAME}" ] && [ -n "${CONAN_TOKEN}" ]; then
+              conan remote login "${REMOTE_NAME}" "${CONAN_LOGIN_USERNAME}" -p "${CONAN_TOKEN}"
+            fi
+          '
+
     # --- Configure CMake with coverage enabled ---
     - name: Configure CMake
       run: ./scripts/run_dev.sh ./scripts/build_native.sh configure
